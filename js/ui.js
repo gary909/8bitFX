@@ -109,7 +109,7 @@
     row.appendChild(input);
     host.appendChild(row);
 
-    return { type: "range", def: def, input: input, out: out };
+    return { type: "range", def: def, input: input, out: out, row: row };
   }
 
   function buildSwitch(host, def, handlers, prefix) {
@@ -141,7 +141,7 @@
     row.appendChild(input);
     host.appendChild(row);
 
-    return { type: "switch", def: def, input: input, out: out };
+    return { type: "switch", def: def, input: input, out: out, row: row };
   }
 
   function slug(text) {
@@ -155,6 +155,7 @@
     var controls = {};
     var bodies = {};
     var setters = {};
+    var heads = {};
     var i, d, name, block, heading, body, toggle, chev, label, bodyId, open;
     var openState = handlers.groups || {};
 
@@ -180,6 +181,7 @@
 
       heading = document.createElement("h3");
       heading.className = "group-head";
+      heads[name] = heading;
 
       toggle = document.createElement("button");
       toggle.type = "button";
@@ -237,6 +239,17 @@
         controls[d.key] = buildSwitch(bodies[d.group], d, local, prefix);
       } else {
         controls[d.key] = buildRow(bodies[d.group], d, local, prefix);
+      }
+    }
+
+    /* keep a group's key control visible while the group is folded */
+    var PIN_TO_HEAD = { Output: "sound_vol" };
+    for (name in PIN_TO_HEAD) {
+      if (!PIN_TO_HEAD.hasOwnProperty(name)) { continue; }
+      var pinned = controls[PIN_TO_HEAD[name]];
+      if (pinned && pinned.row && heads[name]) {
+        pinned.row.className = "row row-head";
+        heads[name].parentNode.insertBefore(pinned.row, heads[name].nextSibling);
       }
     }
 

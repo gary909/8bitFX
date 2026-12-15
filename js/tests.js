@@ -491,6 +491,14 @@
 
       assert(blocks[1].getAttribute("data-group") === "Output",
         "Output should sit second, got " + blocks[1].getAttribute("data-group"));
+
+      var gain = host.querySelector("#s3-p-sound_vol");
+      assert(gain && !gain.closest(".group-body"), "Output gain should live in the header");
+      blocks[1].querySelector(".group-toggle").click();
+      assert(host.querySelector(".group-body[id$=\"g-output\"]").hidden === true,
+        "Output body should fold");
+      assert(blocks[1].contains(gain), "gain must survive the fold");
+      blocks[1].querySelector(".group-toggle").click();
       assert(P.LINK_KEYS.slice(0, 4).join(",") ===
         "p_env_attack,p_env_sustain,p_env_punch,p_env_decay",
         "wire key order changed - permalinks would break");

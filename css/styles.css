@@ -337,8 +337,38 @@ button { font: inherit; color: inherit; }
 .group-toggle:hover .chev { background: var(--ink-ink); border-color: var(--ink-ink); }
 .group-toggle:hover .chev::before { border-left-color: var(--app-bg-color); }
 .group-body[hidden] { display: none; }
-/* Output: Gain across the row, then the two switches pair up underneath */
-.group-block[data-group="Output"] .group-body > .row:first-child { grid-column: 1 / -1; }
+/* Output: the heading and its gain share a row; the switches fold underneath */
+.group-block[data-group="Output"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+}
+.group-block[data-group="Output"] > .group-head { grid-column: 1; margin: 0; }
+.group-block[data-group="Output"] > .row-head { grid-column: 2; }
+.group-block[data-group="Output"] > .group-body { grid-column: 1 / -1; }
+/* two classes so these beat the later .row rules regardless of order */
+.row.row-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 0;
+  min-width: 0;
+}
+.row.row-head > label {
+  grid-column: 1; grid-row: 1;
+  font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-soft); white-space: nowrap;
+}
+.row.row-head > input[type="range"] { grid-column: 2; grid-row: 1; }
+.row.row-head > output { grid-column: 3; grid-row: 1; font-size: 10px; }
+@container (max-width: 260px) {
+  .row.row-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .row.row-head > label { display: none; }
+  .row.row-head > input[type="range"] { grid-column: 1; }
+  .row.row-head > output { grid-column: 2; }
+}
 .group-block.is-collapsed { padding-bottom: 7px; }
 .group-body {
   display: grid;

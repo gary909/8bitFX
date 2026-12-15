@@ -250,6 +250,16 @@
 
       keys[0].click();
       assert(folded() === 0, "windows did not reopen");
+
+      /* the Output gain stays usable while Output is folded */
+      var outKey = panels[0].querySelector(".group-toggle[aria-controls$=\"g-output\"]");
+      var gainInput = doc.querySelector("#s1-p-sound_vol");
+      var sw = panels[0].querySelector(".row-switch");
+      outKey.click();
+      assert(gainInput.offsetParent !== null, "gain should stay visible when Output folds");
+      assert(sw.offsetParent === null, "switches should hide when Output folds");
+      outKey.click();
+      assert(sw.offsetParent !== null, "switches should come back");
       SFX.prefs.useStorage(null);
       return "folded in all 3, persisted";
     });
