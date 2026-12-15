@@ -423,9 +423,9 @@ input[type="checkbox"]:checked {
 input[type="checkbox"]:focus-visible { outline: 2px dashed var(--hairline); outline-offset: 2px; }
 
 /* ---------- wave selector ---------- */
-.waves { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; grid-column: 1 / -1; }
+.waves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; grid-column: 1 / -1; }
 .waves label {
-  padding: 6px 4px; text-align: center; cursor: pointer;
+  padding: 6px 2px; text-align: center; cursor: pointer;
   background: var(--field); border: 1px solid var(--field-line);
   color: var(--ink-mid); font-size: 11px; line-height: 1.3;
 }
@@ -434,6 +434,7 @@ input[type="checkbox"]:focus-visible { outline: 2px dashed var(--hairline); outl
   background: var(--ink-ink); color: var(--app-bg-color); border-color: var(--ink-ink);
 }
 .waves input:focus-visible + label { outline: 2px dashed var(--hairline); outline-offset: 2px; }
+@container (max-width: 220px) { .waves { grid-template-columns: repeat(2, 1fr); } }
 
 /* ---------- buttons: charcoal tool keys, orange play ---------- */
 .btn {
