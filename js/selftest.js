@@ -266,6 +266,31 @@
       return "folded in all 3, persisted";
     });
 
+    check("a group random key rolls only that group", function () {
+      var panel = doc.querySelectorAll("#section-panels .section-panel")[0];
+      var before = JSON.stringify(state.sections[0]);
+      var otherBefore = JSON.stringify(state.sections[1]);
+
+      var key = panel.querySelector(".group-rand[aria-label^=\"Randomise Tone\"]");
+      assert(!!key, "no random key for Tone");
+      key.click();
+
+      var a = JSON.parse(before), now = state.sections[0];
+      var changed = false, leaked = false, i, d;
+      for (i = 0; i < SFX.params.DEFS.length; i++) {
+        d = SFX.params.DEFS[i];
+        if (a[d.key] === now[d.key]) { continue; }
+        if (d.group === "Tone") { changed = true; } else { leaked = true; }
+      }
+      assert(changed, "no Tone parameter changed");
+      assert(!leaked, "a parameter outside Tone changed");
+      assert(JSON.stringify(state.sections[1]) === otherBefore, "section 2 changed");
+
+      ctx.undo();
+      assert(JSON.stringify(state.sections[0]) === before, "undo did not restore section 1");
+      return "only Tone rolled, undo restored";
+    });
+
     check("viewport metrics", function () {
       return "innerWidth=" + (root.innerWidth || 0) +
         " scrollWidth=" + doc.documentElement.scrollWidth +

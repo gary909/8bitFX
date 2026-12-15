@@ -305,9 +305,9 @@ button { font: inherit; color: inherit; }
   background: linear-gradient(180deg, #FFFFFF, var(--panel-face));
   padding: 7px 9px 9px;
 }
-.group-head { margin: 0 0 5px; }
+.group-head { display: flex; align-items: center; gap: 6px; margin: 0 0 5px; }
 .group-toggle {
-  display: flex; align-items: center; gap: 7px; width: 100%;
+  display: flex; align-items: center; gap: 7px; flex: 1 1 auto; min-width: 0;
   margin: -1px -2px; padding: 1px 2px;
   background: none; border: 0; border-radius: 3px; cursor: pointer;
   font: 700 9px/1.4 var(--font-sans);
@@ -317,6 +317,14 @@ button { font: inherit; color: inherit; }
 .group-toggle:hover { background: rgba(30,29,51,.07); color: var(--ink-ink); }
 .group-toggle:focus-visible { outline: 2px dashed var(--hairline); outline-offset: 1px; }
 .group-name { min-width: 0; }
+.group-rand {
+  flex: 0 0 auto; width: 20px; height: 20px; padding: 0;
+  display: grid; place-items: center;
+  background: var(--field); border: 1px solid var(--field-line); border-radius: 3px;
+  color: var(--ink-soft); font: 10px/1 var(--font-sans); cursor: pointer;
+}
+.group-rand:hover { background: var(--ink-ink); border-color: var(--ink-ink); color: var(--app-bg-color); }
+.group-rand:focus-visible { outline: 2px dashed var(--hairline); outline-offset: 1px; }
 .chev {
   flex: 0 0 auto; position: relative;
   width: 12px; height: 12px;

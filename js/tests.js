@@ -411,7 +411,7 @@
     check("a section window builds and syncs every control", function () {
       var doc = root.document;
       var host = doc.createElement("div");
-      var last = null;
+      var last = null, calledRand = null;
 
       var view = UI.buildSectionPanel(host, 2, {
         input: function (index, key, value) { last = { index: index, key: key, value: value }; },
@@ -420,7 +420,8 @@
         preset: function () {},
         mutate: function () {},
         play: function () {},
-        toggle: function () {}
+        toggle: function () {},
+        randomGroup: function (i, g) { calledRand = { i: i, g: g }; }
       });
 
       var inputs = host.getElementsByTagName("input");
@@ -498,6 +499,14 @@
       assert(host.querySelector(".group-body[id$=\"g-output\"]").hidden === true,
         "Output body should fold");
       assert(blocks[1].contains(gain), "gain must survive the fold");
+
+      var rands = host.querySelectorAll(".group-rand");
+      assert(rands.length === P.GROUPS.length - 1,
+        "one random key per group except Output, got " + rands.length);
+      assert(blocks[1].querySelector(".group-rand") === null, "Output must have no random key");
+      rands[0].click();
+      assert(calledRand && calledRand.i === 2 && calledRand.g === P.GROUPS[0],
+        "random key wiring: " + JSON.stringify(calledRand));
       blocks[1].querySelector(".group-toggle").click();
       assert(P.LINK_KEYS.slice(0, 4).join(",") ===
         "p_env_attack,p_env_sustain,p_env_punch,p_env_decay",

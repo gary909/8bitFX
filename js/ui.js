@@ -156,7 +156,7 @@
     var bodies = {};
     var setters = {};
     var heads = {};
-    var i, d, name, block, heading, body, toggle, chev, label, bodyId, open;
+    var i, d, name, block, heading, body, toggle, chev, label, bodyId, open, randBtn;
     var openState = handlers.groups || {};
 
     function makeSetter(groupName, section, content, head) {
@@ -200,6 +200,20 @@
       toggle.appendChild(chev);
       toggle.appendChild(label);
       heading.appendChild(toggle);
+
+      if (name !== "Output") {
+        randBtn = document.createElement("button");
+        randBtn.type = "button";
+        randBtn.className = "group-rand";
+        randBtn.textContent = "\u27F3";
+        randBtn.setAttribute("aria-label", "Randomise " + name + " in section " + (index + 1));
+        randBtn.title = "Randomise " + name + " in section " + (index + 1);
+        (function (groupName) {
+          randBtn.addEventListener("click", function () { handlers.randomGroup(index, groupName); });
+        }(name));
+        heading.appendChild(randBtn);
+      }
+
       block.appendChild(heading);
 
       body = document.createElement("div");

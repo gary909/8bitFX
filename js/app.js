@@ -187,6 +187,31 @@
     playSection(index);
   }
 
+  /* randomise just one parameter group inside one window */
+  function randomGroup(index, groupName) {
+    var section = state.sections[index];
+    var defs = SFX.params.DEFS, i, d;
+
+    pushUndo(snapshot());
+
+    for (i = 0; i < defs.length; i++) {
+      d = defs[i];
+      if (d.group !== groupName) { continue; }
+      if (d.type === "wave") {
+        section[d.key] = Math.floor(Math.random() * 4);
+      } else if (d.type === "switch") {
+        section[d.key] = Math.random() < 0.5 ? 0 : 1;
+      } else {
+        section[d.key] = SFX.ui.fromSlider(d, Math.random() * 1000);
+      }
+    }
+
+    state.editSnapshot = null;
+    renderAll(true, 8);
+    writeHash();
+    playSection(index);
+  }
+
   function mutate() { mutateSection(state.focus); }
 
   function renameSection(index, value) {
@@ -925,6 +950,7 @@
         rename: renameSection,
         preset: applyPreset,
         mutate: mutateSection,
+        randomGroup: randomGroup,
         play: playSection,
         toggle: toggleSection,
         groups: state.groups,
