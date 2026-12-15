@@ -436,10 +436,27 @@
       assert(radios === 4, "expected 4 waveform radios, got " + radios);
       assert(toggles === 3, "expected 2 switches + 1 include box, got " + toggles);
 
-      var groups = host.getElementsByTagName("details");
-      assert(groups.length === 0, "parameter groups must never collapse");
-      assert(host.querySelectorAll(".group-block").length === P.GROUPS.length,
+      assert(host.getElementsByTagName("details").length === 0, "no <details> elements");
+      var blocks = host.querySelectorAll(".group-block");
+      assert(blocks.length === P.GROUPS.length,
         "expected " + P.GROUPS.length + " group blocks");
+
+      var toggles = host.querySelectorAll(".group-toggle");
+      assert(toggles.length === P.GROUPS.length, "expected a toggle per group");
+      var t0 = toggles[0];
+      var block0 = blocks[0];
+      var body0 = block0.querySelector(".group-body");
+      assert(t0.getAttribute("aria-expanded") === "true", "groups should start open");
+      assert(t0.getAttribute("aria-controls") === body0.id, "aria-controls does not resolve");
+
+      t0.click();
+      assert(t0.getAttribute("aria-expanded") === "false", "toggle did not fold the group");
+      assert(body0.hidden === true, "group body still visible");
+      assert(block0.className.indexOf("is-collapsed") !== -1, "block not marked collapsed");
+
+      view.setGroup(P.GROUPS[0], true);
+      assert(t0.getAttribute("aria-expanded") === "true" && body0.hidden === false,
+        "setGroup did not reopen the group");
 
       var p = G.make("tone", 1);
       view.sync({ params: p, name: "Tone B", enabled: true, focus: true });

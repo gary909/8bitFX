@@ -142,25 +142,76 @@
     return { type: "switch", def: def, input: input, out: out };
   }
 
-  /* Every control for one section, in always-open group blocks.
-     handlers = { input(index, key, value), commit() } */
+  function slug(text) {
+    return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  /* Every control for one section, in collapsible group blocks.
+     handlers = { input(index, key, value), commit(), group(name, open), groups } */
   function buildControls(host, index, handlers, prefix) {
     var api = P();
     var controls = {};
     var bodies = {};
-    var i, d, name, block, heading, body;
+    var setters = {};
+    var i, d, name, block, heading, body, toggle, chev, label, bodyId, open;
+    var openState = handlers.groups || {};
+
+    function makeSetter(groupName, section, content, head) {
+      return function (isOpen, notify) {
+        var next = !!isOpen;
+        content.hidden = !next;
+        head.setAttribute("aria-expanded", next ? "true" : "false");
+        section.className = "group-block" + (next ? "" : " is-collapsed");
+        if (notify !== false && handlers.group) { handlers.group(groupName, next); }
+      };
+    }
 
     for (i = 0; i < api.GROUPS.length; i++) {
       name = api.GROUPS[i];
+      bodyId = prefix + "g-" + slug(name);
+      open = openState[name] !== false;
+
       block = document.createElement("section");
       block.className = "group-block";
+
       heading = document.createElement("h3");
-      heading.textContent = name;
+      heading.className = "group-head";
+
+      toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "group-toggle";
+      toggle.id = bodyId + "-btn";
+      toggle.setAttribute("aria-controls", bodyId);
+
+      chev = document.createElement("span");
+      chev.className = "chev";
+      chev.setAttribute("aria-hidden", "true");
+
+      label = document.createElement("span");
+      label.className = "group-name";
+      label.textContent = name;
+
+      toggle.appendChild(chev);
+      toggle.appendChild(label);
+      heading.appendChild(toggle);
       block.appendChild(heading);
+
       body = document.createElement("div");
       body.className = "group-body";
+      body.id = bodyId;
       block.appendChild(body);
+
       bodies[name] = body;
+      setters[name] = makeSetter(name, block, body, toggle);
+      setters[name](open, false);
+
+      (function (groupName, node) {
+        node.addEventListener("click", function () {
+          var isOpen = node.getAttribute("aria-expanded") === "true";
+          setters[groupName](!isOpen, true);
+        });
+      }(name, toggle));
+
       host.appendChild(block);
     }
 
@@ -209,7 +260,13 @@
       }
     }
 
-    return { controls: controls, sync: sync };
+    return {
+      controls: controls,
+      sync: sync,
+      setGroup: function (groupName, isOpen) {
+        if (setters[groupName]) { setters[groupName](isOpen, false); }
+      }
+    };
   }
 
   /* A complete synth window: header, its own waveform, then every parameter.
@@ -310,6 +367,7 @@
 
     return {
       canvas: canvas,
+      setGroup: built.setGroup,
       sync: function (view) {
         built.sync(view.params);
         if (nameInput.value !== view.name) { nameInput.value = view.name; }

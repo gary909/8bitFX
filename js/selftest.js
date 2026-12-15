@@ -223,6 +223,37 @@
       SFX.prefs.useStorage(null);
     });
 
+    check("group folding is shared across the three windows", function () {
+      SFX.prefs.useStorage(memoryStorage());
+
+      var panels = doc.querySelectorAll("#section-panels .section-panel");
+      var keys = [], i, j;
+      for (i = 0; i < panels.length; i++) {
+        keys.push(panels[i].querySelector(".group-toggle[aria-controls$=\"g-tone\"]"));
+      }
+      assert(keys.length === 3 && !!keys[0], "expected a Tone key in every window");
+
+      var toneBodies = function () {
+        return doc.querySelectorAll(".group-body[id$=\"g-tone\"]");
+      };
+      var folded = function () {
+        var list = toneBodies(), n = 0, k;
+        for (k = 0; k < list.length; k++) { if (list[k].hidden) { n++; } }
+        return n;
+      };
+      assert(toneBodies().length === 3, "expected three Tone bodies, got " + toneBodies().length);
+
+      keys[0].click();
+      assert(state.groups.Tone === false, "state.groups.Tone not set");
+      assert(folded() === 3, "expected all three windows folded, got " + folded());
+      assert(SFX.prefs.load().groups.Tone === false, "fold not persisted");
+
+      keys[0].click();
+      assert(folded() === 0, "windows did not reopen");
+      SFX.prefs.useStorage(null);
+      return "folded in all 3, persisted";
+    });
+
     check("viewport metrics", function () {
       return "innerWidth=" + (root.innerWidth || 0) +
         " scrollWidth=" + doc.documentElement.scrollWidth +

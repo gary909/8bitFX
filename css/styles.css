@@ -292,11 +292,39 @@ button { font: inherit; color: inherit; }
   background: linear-gradient(180deg, #FFFFFF, var(--panel-face));
   padding: 7px 9px 9px;
 }
-.group-block > h3 {
-  margin: 0 0 5px;
-  font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
-  color: var(--ink-mid);
+.group-head { margin: 0 0 5px; }
+.group-toggle {
+  display: flex; align-items: center; gap: 7px; width: 100%;
+  margin: -1px -2px; padding: 1px 2px;
+  background: none; border: 0; border-radius: 3px; cursor: pointer;
+  font: 700 9px/1.4 var(--font-sans);
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--ink-mid); text-align: left;
 }
+.group-toggle:hover { background: rgba(30,29,51,.07); color: var(--ink-ink); }
+.group-toggle:focus-visible { outline: 2px dashed var(--hairline); outline-offset: 1px; }
+.group-name { min-width: 0; }
+.chev {
+  flex: 0 0 auto; position: relative;
+  width: 12px; height: 12px;
+  background: var(--field);
+  border: 1px solid var(--field-line);
+  border-radius: 2px;
+  transition: transform .15s ease, background .12s ease, border-color .12s ease;
+}
+.chev::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 0; height: 0;
+  border-left: 4px solid var(--ink-ink);
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  transform: translate(-42%, -50%);
+}
+.group-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.group-toggle:hover .chev { background: var(--ink-ink); border-color: var(--ink-ink); }
+.group-toggle:hover .chev::before { border-left-color: var(--app-bg-color); }
+.group-body[hidden] { display: none; }
+.group-block.is-collapsed { padding-bottom: 7px; }
 .group-body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

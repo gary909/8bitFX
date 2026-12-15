@@ -10,6 +10,7 @@
     enabled: [true, false, false],/* included in the master mix */
     focus: 0,                     /* panel targeted by the keyboard shortcuts */
     batchTarget: 0,
+    groups: {},                   /* folded parameter groups, shared by all windows */
     names: ["Section 1", "Section 2", "Section 3"],
     layers: [null, null, null],   /* per-section render cache */
     layerKeys: ["", "", ""],
@@ -258,6 +259,12 @@
   }
 
   /* ---------- preferences ---------- */
+  /* group folding is shared by all three windows and remembered */
+  function setGroup(name, open) {
+    state.groups[name] = !!open;
+    for (var i = 0; i < panels.length; i++) { panels[i].setGroup(name, open); }
+    SFX.prefs.save({ groups: state.groups });
+  }
 
   /* ---------- rendering ---------- */
   function cancelFrame() {
@@ -867,6 +874,7 @@
     els.redo = $("btn-redo");
 
     state.normalize = SFX.prefs.load().normalize;
+    state.groups = SFX.prefs.load().groups || {};
 
     var hash = String(root.location.hash || "").replace(/^#/, "");
     var restored = hash ? SFX.codec.decodePatch(hash) : null;
@@ -918,7 +926,9 @@
         preset: applyPreset,
         mutate: mutateSection,
         play: playSection,
-        toggle: toggleSection
+        toggle: toggleSection,
+        groups: state.groups,
+        group: setGroup
       }));
     }
 
