@@ -29,7 +29,8 @@
   function useStorage(fake) { injected = fake || null; }
 
   function load() {
-    var out = { normalize: true, volume: 100, groups: {} };
+    /* Output starts folded: its gain stays in the header, the switches tuck away */
+    var out = { normalize: true, volume: 100, groups: { Output: false } };
     var store = storage();
     if (!store) { return out; }
 
@@ -42,7 +43,11 @@
       if (typeof saved.volume === "number" && isFinite(saved.volume)) {
         out.volume = Math.max(0, Math.min(150, Math.round(saved.volume)));
       }
-      if (saved.groups && typeof saved.groups === "object") { out.groups = saved.groups; }
+      if (saved.groups && typeof saved.groups === "object") {
+        for (var gk in saved.groups) {
+          if (saved.groups.hasOwnProperty(gk)) { out.groups[gk] = saved.groups[gk]; }
+        }
+      }
     } catch (e) {
       /* corrupt prefs fall back to defaults */
     }

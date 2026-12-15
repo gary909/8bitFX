@@ -215,6 +215,7 @@
 
     check("preferences round-trip", function () {
       SFX.prefs.useStorage(memoryStorage());
+      assert(SFX.prefs.load().groups.Output === false, "Output should default to folded");
       SFX.prefs.save({ normalize: false, volume: 40, groups: { Tone: false } });
       var prefs = SFX.prefs.load();
       assert(prefs.normalize === false, "normalize not stored");
@@ -225,6 +226,7 @@
 
     check("group folding is shared across the three windows", function () {
       SFX.prefs.useStorage(memoryStorage());
+      assert(SFX.prefs.load().groups.Output === false, "Output should default to folded");
 
       var panels = doc.querySelectorAll("#section-panels .section-panel");
       var keys = [], i, j;
@@ -255,7 +257,7 @@
       var outKey = panels[0].querySelector(".group-toggle[aria-controls$=\"g-output\"]");
       var gainInput = doc.querySelector("#s1-p-sound_vol");
       var sw = panels[0].querySelector(".row-switch");
-      outKey.click();
+      if (outKey.getAttribute("aria-expanded") === "true") { outKey.click(); }
       assert(gainInput.offsetParent !== null, "gain should stay visible when Output folds");
       assert(sw.offsetParent === null, "switches should hide when Output folds");
       outKey.click();
