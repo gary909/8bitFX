@@ -340,9 +340,17 @@
     mutate.setAttribute("aria-label", "Mutate section " + (index + 1));
     mutate.addEventListener("click", function () { handlers.mutate(index); });
 
+    var random = document.createElement("button");
+    random.type = "button";
+    random.className = "section-icon";
+    random.textContent = "\u27F3";
+    random.title = "Randomise section " + (index + 1);
+    random.setAttribute("aria-label", "Randomise section " + (index + 1));
+    random.addEventListener("click", function () { handlers.preset(index, "random"); });
+
     var play = document.createElement("button");
     play.type = "button";
-    play.className = "section-icon";
+    play.className = "section-icon section-icon-primary";
     play.textContent = "\u25B6";
     play.title = "Play section " + (index + 1);
     play.setAttribute("aria-label", "Play section " + (index + 1));
@@ -352,6 +360,7 @@
     head.appendChild(nameInput);
     head.appendChild(preset);
     head.appendChild(mutate);
+    head.appendChild(random);
     head.appendChild(play);
 
     var canvas = document.createElement("canvas");
