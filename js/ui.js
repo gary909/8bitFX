@@ -390,7 +390,7 @@
     g.clearRect(0, 0, w, h);
 
     var mid = Math.round(h / 2);
-    g.strokeStyle = "rgba(70,255,166,0.16)";
+    g.strokeStyle = "rgba(61,255,116,0.14)";
     g.lineWidth = Math.max(1, Math.round(dpr));
     g.beginPath();
     g.moveTo(0, mid + 0.5);
@@ -404,25 +404,31 @@
     var perCol = samples.length / w;
     var x, start, end, min, max, j, y1, y2;
 
-    g.strokeStyle = "#46ffa6";
-    g.beginPath();
-    for (x = 0; x < w; x++) {
-      start = Math.floor(x * perCol);
-      end = Math.floor((x + 1) * perCol);
-      if (end <= start) { end = start + 1; }
-      min = 1; max = -1;
-      for (j = start; j < end && j < samples.length; j++) {
-        if (samples[j] < min) { min = samples[j]; }
-        if (samples[j] > max) { max = samples[j]; }
+    /* two passes: a soft halo under a bright core, like a beam on phosphor */
+    var pass, lw;
+    for (pass = 0; pass < 2; pass++) {
+      lw = Math.max(1, Math.round((pass === 0 ? 3 : 1) * dpr));
+      g.lineWidth = lw;
+      g.strokeStyle = pass === 0 ? "rgba(61,255,116,0.22)" : "#9dffbe";
+      g.beginPath();
+      for (x = 0; x < w; x++) {
+        start = Math.floor(x * perCol);
+        end = Math.floor((x + 1) * perCol);
+        if (end <= start) { end = start + 1; }
+        min = 1; max = -1;
+        for (j = start; j < end && j < samples.length; j++) {
+          if (samples[j] < min) { min = samples[j]; }
+          if (samples[j] > max) { max = samples[j]; }
+        }
+        if (min > max) { continue; }
+        y1 = Math.round(mid - max * scale);
+        y2 = Math.round(mid - min * scale);
+        if (y1 === y2) { y2 = y1 + 1; }
+        g.moveTo(x + 0.5, y1);
+        g.lineTo(x + 0.5, y2);
       }
-      if (min > max) { continue; }
-      y1 = Math.round(mid - max * scale);
-      y2 = Math.round(mid - min * scale);
-      if (y1 === y2) { y2 = y1 + 1; }
-      g.moveTo(x + 0.5, y1);
-      g.lineTo(x + 0.5, y2);
+      g.stroke();
     }
-    g.stroke();
   }
 
   return {
