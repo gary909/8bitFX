@@ -93,6 +93,7 @@
     input.step = "1";
     input.setAttribute("aria-label", def.label);
     input.setAttribute("aria-describedby", out.id);
+    if (def.hint) { label.title = def.hint; input.title = def.hint; }
     input.addEventListener("input", function () {
       handlers.onInput(def.key, fromSlider(def, Number(input.value)));
     });
@@ -129,6 +130,7 @@
     input.type = "checkbox";
     input.id = id;
     input.setAttribute("aria-describedby", out.id);
+    if (def.hint) { label.title = def.hint; input.title = def.hint; }
     input.addEventListener("change", function () {
       handlers.onInput(def.key, input.checked ? 1 : 0);
       handlers.onCommit();
@@ -220,8 +222,12 @@
       onCommit: function () { handlers.commit(); }
     };
 
-    for (i = 0; i < api.DEFS.length; i++) {
-      d = api.DEFS[i];
+    /* display order can differ from the link order: sort a copy, never DEFS */
+    var ordered = api.DEFS.slice();
+    ordered.sort(function (a, b) { return (a.pos || 0) - (b.pos || 0); });
+
+    for (i = 0; i < ordered.length; i++) {
+      d = ordered[i];
       if (!bodies[d.group]) { continue; }
       if (d.type === "wave") {
         controls[d.key] = buildWaves(bodies[d.group], local, prefix);

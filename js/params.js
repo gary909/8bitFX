@@ -39,13 +39,17 @@
   var DEFS = [
     { key: "wave_type", group: "Waveform", label: "Waveform", type: "wave" },
 
-    { key: "p_env_attack", group: "Envelope", label: "Attack", def: 0, curve: 2,
+    { key: "p_env_attack", group: "Envelope", label: "Attack", def: 0, curve: 2, pos: 1,
+      hint: "Rise time to the peak",
       fmt: function (k) { return ms(k.attack); } },
-    { key: "p_env_sustain", group: "Envelope", label: "Sustain", def: 0.3, curve: 2,
+    { key: "p_env_sustain", group: "Envelope", label: "Sustain", def: 0.3, curve: 2, pos: 3,
+      hint: "How long the body is held",
       fmt: function (k) { return ms(k.sustain); } },
-    { key: "p_env_punch", group: "Envelope", label: "Punch", def: 0,
+    { key: "p_env_punch", group: "Envelope", label: "Decay", def: 0, pos: 2,
+      hint: "How far the level drops after the peak (sfxr calls this Punch)",
       fmt: function (k) { return pct(k.punch); } },
-    { key: "p_env_decay", group: "Envelope", label: "Decay", def: 0.4, curve: 2,
+    { key: "p_env_decay", group: "Envelope", label: "Release", def: 0.4, curve: 2, pos: 4,
+      hint: "Fade-out time to silence",
       fmt: function (k) { return ms(k.decay); } },
 
     { key: "p_base_freq", group: "Tone", label: "Start frequency", def: 0.3, curve: 2,
