@@ -122,6 +122,17 @@
     }
   }());
 
+  /* display order of the groups: Output sits under Waveform. The wire order is
+     untouched (ORDER/LINK_KEYS still follow DEFS), so links stay identical. */
+  var GROUP_ORDER = (function () {
+    var out = [], i;
+    for (i = 0; i < GROUPS.length; i++) {
+      if (GROUPS[i] !== "Output") { out.push(GROUPS[i]); }
+    }
+    out.splice(1, 0, "Output");
+    return out;
+  }());
+
   function defaults(seed) {
     var p = {}, i, d;
     for (i = 0; i < DEFS.length; i++) {
@@ -291,6 +302,7 @@
     ORDER: ORDER,
     LEGACY_ORDER: LEGACY_ORDER,
     LINK_KEYS: LINK_KEYS,
+    GROUP_ORDER: GROUP_ORDER,
     byKey: BY_KEY,
     defaults: defaults,
     clone: clone,

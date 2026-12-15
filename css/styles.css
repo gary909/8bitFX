@@ -337,6 +337,8 @@ button { font: inherit; color: inherit; }
 .group-toggle:hover .chev { background: var(--ink-ink); border-color: var(--ink-ink); }
 .group-toggle:hover .chev::before { border-left-color: var(--app-bg-color); }
 .group-body[hidden] { display: none; }
+/* Output: Gain across the row, then the two switches pair up underneath */
+.group-block[data-group="Output"] .group-body > .row:first-child { grid-column: 1 / -1; }
 .group-block.is-collapsed { padding-bottom: 7px; }
 .group-body {
   display: grid;

@@ -482,10 +482,15 @@
         "input event did not report section 2");
       approx(last.value, 1, 1e-6, "slider max should map to 1");
 
-      var envLabels = [], envRows = host.querySelectorAll(".group-body .row > label");
+      var envBody = host.querySelector(".group-body[id$=\"g-envelope\"]");
+      var envRows = envBody.querySelectorAll(".row > label");
+      var envLabels = [];
       for (var q = 0; q < 4; q++) { envLabels.push(envRows[q].textContent); }
       assert(envLabels.join(",") === "Attack,Decay,Sustain,Release",
         "envelope should read ADSR, got " + envLabels.join(","));
+
+      assert(blocks[1].getAttribute("data-group") === "Output",
+        "Output should sit second, got " + blocks[1].getAttribute("data-group"));
       assert(P.LINK_KEYS.slice(0, 4).join(",") ===
         "p_env_attack,p_env_sustain,p_env_punch,p_env_decay",
         "wire key order changed - permalinks would break");

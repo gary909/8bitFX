@@ -168,13 +168,15 @@
       };
     }
 
-    for (i = 0; i < api.GROUPS.length; i++) {
-      name = api.GROUPS[i];
+    var groupOrder = api.GROUP_ORDER || api.GROUPS;
+    for (i = 0; i < groupOrder.length; i++) {
+      name = groupOrder[i];
       bodyId = prefix + "g-" + slug(name);
       open = openState[name] !== false;
 
       block = document.createElement("section");
       block.className = "group-block";
+      block.setAttribute("data-group", name);
 
       heading = document.createElement("h3");
       heading.className = "group-head";
