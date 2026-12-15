@@ -60,7 +60,38 @@
       <span>Normalize</span>
     </label>
 
-    <div class="master-stats">
+    <div class="group-block master-env is-off" id="master-env">
+    <h3 class="group-head">
+      <label class="switch" for="master-env-on">
+        <input type="checkbox" id="master-env-on">
+        <span>Envelope</span>
+      </label>
+    </h3>
+    <div class="group-body">
+      <div class="row">
+        <label for="master-env-attack">Attack</label>
+        <output id="master-env-attack-out">&mdash;</output>
+        <input type="range" id="master-env-attack" min="0" max="1000" step="1" value="0">
+      </div>
+      <div class="row">
+        <label for="master-env-decay">Decay</label>
+        <output id="master-env-decay-out">&mdash;</output>
+        <input type="range" id="master-env-decay" min="0" max="1000" step="1" value="0">
+      </div>
+      <div class="row">
+        <label for="master-env-sustain">Sustain</label>
+        <output id="master-env-sustain-out">&mdash;</output>
+        <input type="range" id="master-env-sustain" min="0" max="1000" step="1" value="1000">
+      </div>
+      <div class="row">
+        <label for="master-env-release">Release</label>
+        <output id="master-env-release-out">&mdash;</output>
+        <input type="range" id="master-env-release" min="0" max="1000" step="1" value="300">
+      </div>
+    </div>
+  </div>
+
+  <div class="master-stats">
       <span class="ms"><span class="stat-label">Length</span> <span id="stat-duration" class="stat-value">&mdash;</span></span>
       <span class="ms"><span class="stat-label">Samples</span> <span id="stat-samples" class="stat-value">&mdash;</span></span>
       <span class="ms"><span class="stat-label">Size</span> <span id="stat-size" class="stat-value">&mdash;</span></span>

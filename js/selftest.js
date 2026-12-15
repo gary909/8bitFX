@@ -291,6 +291,38 @@
       return "only Tone rolled, undo restored";
     });
 
+    check("master envelope is off by default, shapes the mix when on", function () {
+      var box = doc.getElementById("master-env-on");
+      assert(!!box, "no master envelope LED");
+      assert(box.checked === false, "master envelope should start off");
+      assert(state.masterEnv.on === false, "state.masterEnv.on should be false");
+
+      var headRms = function () {
+        var f = state.rendered.float, n = Math.min(400, f.length), i, a = 0;
+        for (i = 0; i < n; i++) { a += f[i] * f[i]; }
+        return Math.sqrt(a / (n || 1));
+      };
+
+      ctx.renderAll(true, 8);
+      var flatRms = headRms();
+      var flatFrames = state.rendered.frames;
+
+      state.masterEnv.on = true;
+      state.masterEnv.attack = 0.9;
+      state.masterEnv.release = 0.9;
+      ctx.renderAll(true, 8);
+
+      assert(state.rendered.frames === flatFrames, "envelope changed the length");
+      assert(headRms() < flatRms * 0.5, "attack did not fade the head in");
+
+      state.masterEnv.on = false;
+      state.masterEnv.attack = 0;
+      state.masterEnv.release = 0.3;
+      ctx.renderAll(true, 8);
+      assert(Math.abs(headRms() - flatRms) < 1e-9, "bypass did not restore the mix");
+      return "off by default, fades in when enabled";
+    });
+
     check("viewport metrics", function () {
       return "innerWidth=" + (root.innerWidth || 0) +
         " scrollWidth=" + doc.documentElement.scrollWidth +

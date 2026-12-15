@@ -516,6 +516,34 @@
       return ranges + " sliders, " + radios + " radios, " + P.GROUPS.length + " groups";
     });
 
+    check("master envelope shapes the mix, bypassed when off", function () {
+      var p = P.coerce(G.make("tone", 5));
+      var renders = [root.SFX.synth.render(p), null, null];
+      var enabled = [true, false, false];
+
+      var flat = M.combine(renders, enabled);
+      var off = M.combine(renders, enabled,
+        { env: { on: false, attack: 0.5, decay: 0.5, sustain: 0.2, release: 0.5 } });
+      var shaped = M.combine(renders, enabled,
+        { env: { on: true, attack: 0.6, decay: 0.2, sustain: 0.5, release: 0.6 } });
+
+      assert(flat.frames === shaped.frames, "envelope changed the length");
+      assert(off.float[0] === flat.float[0] && off.peak === flat.peak, "off must be a bypass");
+      assert(Math.abs(shaped.float[0]) < Math.abs(flat.float[0]) * 0.05 + 1e-9,
+        "attack did not fade in (" + shaped.float[0] + ")");
+      var last = flat.frames - 1;
+      assert(Math.abs(shaped.float[last]) < Math.abs(flat.float[last]) * 0.05 + 1e-9,
+        "release did not fade out");
+
+      var mid = Math.floor(flat.frames * 0.5), i, a = 0, b = 0;
+      for (i = mid - 400; i < mid + 400; i++) {
+        a += flat.float[i] * flat.float[i];
+        b += shaped.float[i] * shaped.float[i];
+      }
+      approx(Math.sqrt(b / a), 0.5, 0.05, "sustain level not applied");
+      return "fade in, sustain level, fade out verified";
+    });
+
     check("render throughput (informational)", function () {
       var p = G.make("explosion", 9);
       p.p_env_sustain = 0.5;

@@ -48,12 +48,12 @@
       renders.push(enabled[i] ? root.SFX.synth.render(p, options) : null);
     }
 
-    return { mixed: root.SFX.mix.combine(renders, enabled), params: base };
+    return { mixed: root.SFX.mix.combine(renders, enabled, { env: options && options.env }), params: base };
   }
 
   function toWavPatch(patch, options) {
     options = options || {};
-    var rendered = renderPatch(patch, { oversampling: options.oversampling });
+    var rendered = renderPatch(patch, { oversampling: options.oversampling, env: options.env });
 
     return packageWav(rendered.mixed.float, rendered.params.sample_rate,
       rendered.params.sample_size, rendered.mixed.peak, options);

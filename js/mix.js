@@ -13,7 +13,50 @@
   /* renders: render() results (nulls allowed for disabled sections)
      enabled: per-section booleans
      -> { float, frames, peak, duration, count, sampleRate } */
-  function combine(renders, enabled) {
+  /* Master ADSR over the finished mix. env = { on, attack, decay, sustain, release }
+     in 0..1 slider units; attack/decay/release map to 0..0.5 s with the squared
+     curve used elsewhere. Off (or missing) leaves the buffer untouched. */
+  function shapeEnvelope(out, frames, rate, env) {
+    if (!env || !env.on || !frames) { return; }
+
+    var atk = Math.max(0, Math.min(1, env.attack || 0));
+    var dec = Math.max(0, Math.min(1, env.decay || 0));
+    var sus = Math.max(0, Math.min(1, env.sustain === undefined ? 1 : env.sustain));
+    var rel = Math.max(0, Math.min(1, env.release || 0));
+
+    var aF = Math.round(atk * atk * 0.5 * rate);
+    var dF = Math.round(dec * dec * 0.5 * rate);
+    var rF = Math.round(rel * rel * 0.5 * rate);
+
+    /* keep the three ramps inside the buffer */
+    var span = aF + dF + rF;
+    if (span > frames) {
+      var k = frames / (span || 1);
+      aF = Math.floor(aF * k);
+      dF = Math.floor(dF * k);
+      rF = Math.max(0, frames - aF - dF);
+    }
+
+    var sF = Math.max(0, frames - aF - dF - rF);
+    var i, v, t;
+
+    for (i = 0; i < frames; i++) {
+      if (i < aF) {
+        v = i / aF;
+      } else if (i < aF + dF) {
+        v = 1 + (sus - 1) * ((i - aF) / dF);
+      } else if (i < aF + dF + sF) {
+        v = sus;
+      } else {
+        t = (i - (aF + dF + sF)) / (rF || 1);
+        v = sus * (1 - t);
+      }
+      if (v < 0) { v = 0; }
+      out[i] *= v;
+    }
+  }
+
+  function combine(renders, enabled, options) {
     var i, j, count = 0, frames = 0, rate = 44100;
 
     for (i = 0; i < renders.length; i++) {
@@ -39,10 +82,14 @@
     /* 1/n keeps the level of a single section unchanged and stops three
        full-scale layers from slamming into the quantiser */
     var gain = 1 / count;
+    for (j = 0; j < frames; j++) { out[j] *= gain; }
+
+    /* optional master ADSR over the whole mix; off leaves the buffer untouched */
+    shapeEnvelope(out, frames, rate, options && options.env);
+
     var peak = 0;
     for (j = 0; j < frames; j++) {
-      v = out[j] * gain;
-      out[j] = v;
+      v = out[j];
       if (v < 0) { v = -v; }
       if (v > peak) { peak = v; }
     }

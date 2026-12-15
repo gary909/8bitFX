@@ -30,7 +30,11 @@
 
   function load() {
     /* Output starts folded: its gain stays in the header, the switches tuck away */
-    var out = { normalize: true, volume: 100, groups: { Output: false } };
+    var out = {
+      normalize: true, volume: 100,
+      groups: { Output: false },
+      masterEnv: { on: false, attack: 0, decay: 0, sustain: 1, release: 0.3 }
+    };
     var store = storage();
     if (!store) { return out; }
 
@@ -46,6 +50,11 @@
       if (saved.groups && typeof saved.groups === "object") {
         for (var gk in saved.groups) {
           if (saved.groups.hasOwnProperty(gk)) { out.groups[gk] = saved.groups[gk]; }
+        }
+      }
+      if (saved.masterEnv && typeof saved.masterEnv === "object") {
+        for (var ek in saved.masterEnv) {
+          if (saved.masterEnv.hasOwnProperty(ek)) { out.masterEnv[ek] = saved.masterEnv[ek]; }
         }
       }
     } catch (e) {

@@ -11,6 +11,7 @@
     focus: 0,                     /* panel targeted by the keyboard shortcuts */
     batchTarget: 0,
     groups: {},                   /* folded parameter groups, shared by all windows */
+    masterEnv: { on: false, attack: 0, decay: 0, sustain: 1, release: 0.3 },
     names: ["Section 1", "Section 2", "Section 3"],
     layers: [null, null, null],   /* per-section render cache */
     layerKeys: ["", "", ""],
@@ -291,6 +292,30 @@
     SFX.prefs.save({ groups: state.groups });
   }
 
+  /* ---------- master envelope (applies to the whole mix) ---------- */
+  function saveMasterEnv() { SFX.prefs.save({ masterEnv: state.masterEnv }); }
+
+  function paintEnv(name) {
+    var out = $("master-env-" + name + "-out");
+    if (!out) { return; }
+    var v = state.masterEnv[name] || 0;
+    out.textContent = name === "sustain" ? Math.round(v * 100) + "%" : Math.round(v * v * 500) + " ms";
+  }
+
+  function syncMasterEnv() {
+    var box = $("master-env-on");
+    if (!box) { return; }
+    box.checked = !!state.masterEnv.on;
+    var card = $("master-env");
+    if (card) { card.className = "group-block master-env" + (state.masterEnv.on ? "" : " is-off"); }
+    var names = ["attack", "decay", "sustain", "release"], i, input;
+    for (i = 0; i < names.length; i++) {
+      input = $("master-env-" + names[i]);
+      if (input) { input.value = String(Math.round((state.masterEnv[names[i]] || 0) * 1000)); }
+      paintEnv(names[i]);
+    }
+  }
+
   /* ---------- rendering ---------- */
   function cancelFrame() {
     if (!state.frame) { return; }
@@ -328,7 +353,7 @@
         renders.push(state.layers[i]);
       }
 
-      var mixed = SFX.mix.combine(renders, state.enabled);
+      var mixed = SFX.mix.combine(renders, state.enabled, { env: state.masterEnv });
       state.rendered = mixed;
       state.renderOS = os;
       state.preview = mixed.frames
@@ -493,7 +518,7 @@
       toast("Enable a section first");
       return;
     }
-    var out = SFX.exporter.toWavPatch(patch(), { normalize: state.normalize });
+    var out = SFX.exporter.toWavPatch(patch(), { normalize: state.normalize, env: state.masterEnv });
     download(new Blob([out.bytes], { type: "audio/wav" }), fileName("wav"));
     toast("WAV " + (out.byteLength / 1024).toFixed(1) + " kB" +
       (out.clipped ? " (clipped)" : ""));
@@ -608,7 +633,7 @@
     function step() {
       try {
         var entry = list[index];
-        var out = SFX.exporter.toWavPatch(entry.patch, { normalize: state.normalize });
+        var out = SFX.exporter.toWavPatch(entry.patch, { normalize: state.normalize, env: state.masterEnv });
         files.push({
           name: safeFileBase(entry.name) + "-" + out.bits + "bit-" +
                 Math.round(out.sampleRate / 1000) + "k.wav",
@@ -786,6 +811,33 @@
     doc.addEventListener("focusin", trackFocus);
     doc.addEventListener("pointerdown", trackFocus);
 
+    var envOn = $("master-env-on");
+    if (envOn) {
+      envOn.addEventListener("change", function () {
+        state.masterEnv.on = envOn.checked;
+        syncMasterEnv();
+        saveMasterEnv();
+        renderAll(true, 8);
+      });
+    }
+
+    var envNames = ["attack", "decay", "sustain", "release"], ei, envInput;
+    for (ei = 0; ei < envNames.length; ei++) {
+      envInput = $("master-env-" + envNames[ei]);
+      if (!envInput) { continue; }
+      (function (name, input) {
+        input.addEventListener("input", function () {
+          state.masterEnv[name] = Number(input.value) / 1000;
+          paintEnv(name);
+          scheduleRender();
+        });
+        input.addEventListener("change", function () {
+          saveMasterEnv();
+          renderAll(true, 8);
+        });
+      }(envNames[ei], envInput));
+    }
+
     $("file-input").addEventListener("change", function () {
       var file = this.files && this.files[0];
       if (file) { importJson(file); }
@@ -900,6 +952,7 @@
 
     state.normalize = SFX.prefs.load().normalize;
     state.groups = SFX.prefs.load().groups || {};
+    state.masterEnv = SFX.prefs.load().masterEnv || state.masterEnv;
 
     var hash = String(root.location.hash || "").replace(/^#/, "");
     var restored = hash ? SFX.codec.decodePatch(hash) : null;
@@ -962,6 +1015,7 @@
     measureCanvas();
     syncChips();
     setBatchTarget(0);
+    syncMasterEnv();
     syncPanels();
     renderAll(true, 8);
     refreshBank();

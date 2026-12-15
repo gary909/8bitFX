@@ -176,6 +176,15 @@ button { font: inherit; color: inherit; }
 .master-stats .stat-value { color: var(--ink-ink); margin-right: 4px; font-variant-numeric: tabular-nums; }
 .masterbar .hint, .masterbar .note { flex-basis: 100%; margin: 0; }
 
+/* ---------- master envelope card ---------- */
+.master-env { flex: 1 1 340px; padding: 8px 10px 9px; }
+.master-env > .group-head { margin: 0 0 6px; }
+.master-env .group-body { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 12px; }
+.master-env.is-off .group-body { opacity: .5; }
+@container (max-width: 300px) {
+  .master-env .group-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* ---------- chips: white fields, charcoal when set ---------- */
 .chipset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .chipset legend {
