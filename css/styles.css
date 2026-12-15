@@ -246,6 +246,7 @@ button { font: inherit; color: inherit; }
 .section-panel.is-muted .section-wave { filter: saturate(.35) brightness(.9); }
 .section-panel.is-focus { box-shadow: inset 0 0 0 2px var(--ink-ink), 0 1px 3px rgba(0,0,0,.2); }
 
+.section-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .section-head { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
 .section-include { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 .section-badge {
