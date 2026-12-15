@@ -391,7 +391,7 @@ button { font: inherit; color: inherit; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1px 6px;
+  gap: 3px 6px;      /* breathing room between the label line and the slider */
   padding: 2px 0;
   min-width: 0;
 }
